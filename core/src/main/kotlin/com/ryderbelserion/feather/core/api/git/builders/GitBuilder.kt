@@ -14,11 +14,12 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import org.gradle.api.provider.ProviderFactory
 import java.nio.file.Path
 
-class GitBuilder(private val parent: Path) {
+class GitBuilder(providers: ProviderFactory, private val parent: Path) {
 
-    val utils: Git = Git(this.parent)
+    val utils: Git = Git(providers, this.parent)
 
     private val client = HttpClient(CIO) {
         install(ContentNegotiation) {

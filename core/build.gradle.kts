@@ -6,7 +6,7 @@ plugins {
 }
 
 project.group = "com.ryderbelserion.feather.core"
-project.version = "0.10.0"
+project.version = "0.11.0"
 
 dependencies {
     implementation(platform(libs.ktor.bom))

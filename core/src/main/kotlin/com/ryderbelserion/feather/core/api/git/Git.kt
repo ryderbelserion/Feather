@@ -2,11 +2,12 @@ package com.ryderbelserion.feather.core.api.git
 
 import com.ryderbelserion.feather.core.api.exceptions.FeatherException
 import com.ryderbelserion.feather.core.utils.error
+import org.gradle.api.provider.ProviderFactory
 import java.io.BufferedReader
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
-class Git(private val parent: Path) {
+class Git(private val providers: ProviderFactory, private val parent: Path) {
 
     fun getRemoteCommitMessage(hash: String, format: String): String = git("show", "-s", "--format=$format", hash)
 
@@ -27,21 +28,21 @@ class Git(private val parent: Path) {
     fun git(vararg arguments: String) = git(true, *arguments)
 
     private fun command(target: Path, verbose: Boolean, vararg arguments: String): String {
-        val process = ProcessBuilder("git", *arguments).directory(target.toFile())
-
         return runCatching {
-            val index = process.start()
+            this.providers.exec { index ->
+                index.commandLine("git", *arguments)
 
-            index.waitFor(10, TimeUnit.SECONDS)
+                index.workingDir(target.toFile())
 
-            return index.retrieveOutput()
-        }.onFailure {
+                index.isIgnoreExitValue = true
+            }.standardOutput.asText.get()
+        }.getOrElse {
             if (verbose) {
-                "There was an error using git ${arguments.contentToString()}, Error: ${it.message}".error()
+                "There was an error while using git ${arguments.contentToString()}, Error: ${it.message}".error()
             }
 
-            return ""
-        }.toString()
+            ""
+        }
     }
 
     private fun Process.retrieveOutput(): String {

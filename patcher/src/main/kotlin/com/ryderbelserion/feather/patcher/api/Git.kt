@@ -115,22 +115,6 @@ class Git(private val providers: ProviderFactory, private val parent: Path, priv
 
             ""
         }
-
-        /*val process = ProcessBuilder("git", *arguments).directory(target.toFile())
-
-        return runCatching {
-            val index = process.start()
-
-            index.waitFor(10, TimeUnit.SECONDS)
-
-            return index.retrieveOutput()
-        }.onFailure {
-            if (verbose) {
-                "There was an error while checking ${this.url} using git ${arguments.contentToString()}, Error: ${it.message}".error()
-            }
-
-            return ""
-        }.toString()*/
     }
 
     private fun Process.retrieveOutput(): String {
